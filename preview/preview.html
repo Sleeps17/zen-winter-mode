@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=600, initial-scale=1">
+<title>Frosted Zen preview</title>
+<style>
+  :root {
+    --accent: #84d4ff;
+    --glass: rgba(18, 31, 54, 0.58);
+    --glass-strong: rgba(15, 26, 44, 0.92);
+    --border: rgba(170, 215, 255, 0.2);
+    --highlight: rgba(220, 240, 255, 0.14);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 600px;
+    height: 400px;
+    overflow: hidden;
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+    color: #f2f8ff;
+    background:
+      radial-gradient(60% 52% at 16% 8%, rgba(132, 212, 255, 0.32), transparent 70%),
+      radial-gradient(55% 45% at 86% 12%, rgba(104, 150, 255, 0.28), transparent 70%),
+      radial-gradient(55% 50% at 64% 96%, rgba(132, 212, 255, 0.24), transparent 72%),
+      linear-gradient(155deg, #0a1322 0%, #0f1c31 55%, #0a1220 100%);
+    position: relative;
+  }
+  body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    background-image: url("../assets/snow-fine.svg"), url("../assets/snow-soft.svg");
+    opacity: 0.62;
+  }
+  .app {
+    display: flex;
+    width: 600px;
+    height: 400px;
+    padding: 8px 8px 8px 0;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .sidebar {
+    width: 188px;
+    height: 100%;
+    margin-left: -8px;
+    padding: 14px 10px 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background:
+      radial-gradient(120% 70% at 0% 0%, rgba(132, 212, 255, 0.24), transparent 62%),
+      linear-gradient(180deg, rgba(20, 34, 58, 0.66), rgba(12, 22, 40, 0.6));
+    border-right: 1px solid var(--border);
+    box-shadow: inset -1px 0 0 var(--border), inset 0 1px 0 var(--highlight);
+    backdrop-filter: blur(18px) saturate(1.25);
+  }
+  .workspace {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    margin-bottom: 4px;
+    border-radius: 11px;
+    background: rgba(132, 212, 255, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(132, 212, 255, 0.22);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .snowflake {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+    background: linear-gradient(135deg, var(--accent), #d9f2ff);
+    -webkit-mask: url("../assets/snowflake.svg") center / contain no-repeat;
+    mask: url("../assets/snowflake.svg") center / contain no-repeat;
+  }
+  .workspace .chev {
+    margin-left: auto;
+    opacity: 0.55;
+    font-size: 10px;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 35px;
+    padding: 0 11px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    color: #c7dcf4;
+    border: 1px solid transparent;
+    background: rgba(150, 200, 255, 0.055);
+    white-space: nowrap;
+  }
+  .tab .dot {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    border-radius: 5px;
+    background: rgba(160, 210, 255, 0.22);
+  }
+  .tab.active {
+    color: #ffffff;
+    font-weight: 600;
+    background:
+      radial-gradient(120% 160% at 100% 0%, rgba(132, 212, 255, 0.38), transparent 55%),
+      linear-gradient(135deg, rgba(38, 62, 98, 0.92), rgba(22, 38, 64, 0.92));
+    border-color: rgba(132, 212, 255, 0.52);
+    box-shadow:
+      0 6px 20px rgba(132, 212, 255, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+  .tab.active .dot {
+    background: linear-gradient(135deg, var(--accent), #d9f2ff);
+    box-shadow: 0 0 10px rgba(132, 212, 255, 0.45);
+  }
+  .sidebar .spacer { flex: 1; }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 4px 2px;
+  }
+  .foot i {
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
+    background: rgba(150, 200, 255, 0.12);
+    border: 1px solid rgba(170, 215, 255, 0.14);
+  }
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .urlbar {
+    height: 38px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    color: #b9d2ee;
+    background: linear-gradient(135deg, rgba(28, 46, 74, 0.65), rgba(16, 30, 52, 0.55));
+    border: 1px solid rgba(132, 212, 255, 0.34);
+    box-shadow:
+      0 0 0 3px rgba(132, 212, 255, 0.12),
+      0 8px 24px rgba(132, 212, 255, 0.16),
+      inset 0 1px 0 var(--highlight);
+    backdrop-filter: blur(12px) saturate(1.2);
+  }
+  .urlbar .shield {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background: rgba(132, 212, 255, 0.35);
+  }
+  .urlbar .caret {
+    width: 1px;
+    height: 15px;
+    background: var(--accent);
+    margin-left: -6px;
+    opacity: 0.85;
+  }
+  .page {
+    flex: 1;
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    background:
+      radial-gradient(80% 70% at 78% 12%, rgba(132, 212, 255, 0.32), transparent 65%),
+      linear-gradient(165deg, #101d34 0%, #172a47 48%, #0d1729 100%);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 var(--highlight), 0 12px 34px rgba(0, 6, 20, 0.42);
+  }
+  .page .mountains {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 130px;
+    opacity: 0.9;
+    background:
+      radial-gradient(120% 90% at 12% 120%, #23446d 0 58%, transparent 59%),
+      radial-gradient(120% 100% at 68% 130%, #1c375d 0 56%, transparent 57%),
+      linear-gradient(to top, rgba(9, 19, 35, 0.9), transparent);
+  }
+  .hero {
+    position: relative;
+    z-index: 2;
+    padding: 66px 26px 0;
+  }
+  .hero .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #cdeaff;
+    background: rgba(132, 212, 255, 0.14);
+    border: 1px solid rgba(132, 212, 255, 0.32);
+  }
+  .hero h1 {
+    margin: 14px 0 6px;
+    font-size: 30px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    background: linear-gradient(100deg, #ffffff, #9adcff 70%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero p {
+    margin: 0;
+    max-width: 250px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #b6d0ea;
+  }
+  .sleigh {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    width: 188px;
+    aspect-ratio: 340 / 124;
+    background-image: url("../assets/sleigh.svg");
+    background-repeat: no-repeat;
+    background-size: calc(12 * 188px) 100%;
+    background-position: calc(-2 * 188px) 0;
+    filter: drop-shadow(0 0 10px rgba(132, 212, 255, 0.55)) drop-shadow(0 6px 12px rgba(0, 10, 30, 0.35));
+    transform: rotate(1.5deg);
+    opacity: 0.98;
+  }
+  body::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 144px;
+    z-index: 22;
+    --fz-tree-x: 14px;
+    background:
+      url("../assets/tree.svg") var(--fz-tree-x) calc(100% - 48px) / 84px auto no-repeat,
+      url("../assets/drifts.svg") 0 100% / auto 14px repeat-x;
+  }
+  .app::after {
+    content: "";
+    position: absolute;
+    left: 365px;
+    bottom: 38px;
+    width: 92px;
+    height: 92px;
+    background: url("../assets/santa-run.svg") -184px bottom / 800% 200% no-repeat;
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="workspace">
+        <span class="snowflake"></span>
+        <span>Winter break</span>
+        <span class="chev">▾</span>
+      </div>
+      <div class="tab active"><span class="dot"></span>Frosted Zen</div>
+      <div class="tab"><span class="dot"></span>Aurora forecast</div>
+      <div class="tab"><span class="dot"></span>Cozy recipes</div>
+      <div class="tab"><span class="dot"></span>Gift ideas</div>
+      <div class="tab"><span class="dot"></span>Winter lights</div>
+      <div class="spacer"></div>
+      <div class="foot"><i></i><i></i><i></i></div>
+    </aside>
+    <main class="content">
+      <div class="urlbar">
+        <span class="shield"></span>
+        <span>zen://newtab</span>
+        <span class="caret"></span>
+      </div>
+      <div class="page">
+        <div class="sleigh"></div>
+        <div class="mountains"></div>
+        <div class="hero">
+          <div class="badge"><span class="snowflake" style="width:11px;height:11px"></span> Winter mod for Zen</div>
+          <h1>Frosted Zen</h1>
+          <p>Frosted glass, aurora glow, soft snowfall and a sleigh that flies by every now and then.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

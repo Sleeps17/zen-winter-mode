@@ -1,0 +1,602 @@
+/* ==========================================================================
+   Frosted Zen — a cozy winter theme for Zen Browser
+   --------------------------------------------------------------------------
+   Pure CSS mod: no JavaScript, no network requests, no remote assets.
+   All artwork is embedded as SVG data URIs (see assets/ and scripts/).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design tokens & preferences
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* Accent palette */
+  --fz-accent-ice: #7cc8ff;
+  --fz-accent-aurora: #62e6c4;
+  --fz-accent-cranberry: #ff6b81;
+  --fz-accent: var(--fz-accent-ice);
+
+  /* Frosted glass surfaces */
+  --fz-glass-bg: light-dark(rgba(255, 255, 255, 0.62), rgba(18, 31, 54, 0.58));
+  --fz-glass-bg-soft: light-dark(rgba(255, 255, 255, 0.36), rgba(150, 200, 255, 0.06));
+  --fz-glass-bg-hover: light-dark(rgba(255, 255, 255, 0.82), rgba(130, 185, 250, 0.16));
+  --fz-glass-bg-strong: light-dark(rgba(249, 252, 255, 0.94), rgba(15, 26, 44, 0.92));
+  --fz-glass-border: light-dark(rgba(70, 130, 190, 0.26), rgba(170, 215, 255, 0.22));
+  --fz-glass-border-strong: color-mix(in srgb, var(--fz-accent) 55%, transparent);
+  --fz-glass-highlight: light-dark(rgba(255, 255, 255, 0.82), rgba(220, 240, 255, 0.16));
+
+  --fz-accent-soft: color-mix(in srgb, var(--fz-accent) 20%, transparent);
+  --fz-accent-glow: color-mix(in srgb, var(--fz-accent) 42%, transparent);
+
+  /* Motion */
+  --fz-ease-snow: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --fz-snow-opacity: 0.62;
+  --fz-snow-duration: 36s;
+  --fz-drift-duration: 90s;
+  --fz-drift-anim: none;
+  --fz-sleigh-w: clamp(220px, 23vw, 320px);
+  --fz-santa-size: 92px;
+
+  /* Filled in by the preference selectors below */
+  --fz-aurora-anim: none;
+  --fz-snow-anim: none;
+  --fz-sleigh-anim: none;
+  --fz-santa-anim: none;
+  --fz-tab-anim: none;
+}
+
+/* Dropdown preferences: Zen exposes them as attributes on #theme-Frosted-Zen. */
+:root:has([mod-frostedzen-accent="aurora"]) {
+  --fz-accent: var(--fz-accent-aurora);
+}
+
+:root:has([mod-frostedzen-accent="cranberry"]) {
+  --fz-accent: var(--fz-accent-cranberry);
+}
+
+:root:has([mod-frostedzen-snow="snowfall"]) {
+  --fz-snow-opacity: 0.84;
+  --fz-snow-duration: 18s;
+  --fz-drift-duration: 45s;
+}
+
+:root:has([mod-frostedzen-snow="off"]) #browser::after {
+  content: none !important;
+}
+
+/* Fallbacks for the same dropdowns via -moz-pref (used on first paint before
+   the hidden preference element is written). */
+@media (-moz-pref("mod.frostedzen.accent", "aurora")) {
+  :root {
+    --fz-accent: var(--fz-accent-aurora);
+  }
+}
+
+@media (-moz-pref("mod.frostedzen.accent", "cranberry")) {
+  :root {
+    --fz-accent: var(--fz-accent-cranberry);
+  }
+}
+
+@media (-moz-pref("mod.frostedzen.snow", "snowfall")) {
+  :root {
+    --fz-snow-opacity: 0.84;
+    --fz-snow-duration: 18s;
+    --fz-drift-duration: 45s;
+  }
+}
+
+@media (-moz-pref("mod.frostedzen.snow", "off")) {
+  #browser::after {
+    content: none !important;
+  }
+}
+
+/* Holiday animation presets */
+@media (prefers-reduced-motion: no-preference) {
+  :root:has([mod-frostedzen-animations="calm"], [mod-frostedzen-animations="festive"]) {
+    --fz-drift-anim: fz-accumulate var(--fz-drift-duration) steps(12) both;
+    --fz-aurora-anim: fz-aurora-drift 26s ease-in-out infinite alternate;
+    --fz-snow-anim: fz-snow-fall var(--fz-snow-duration) linear infinite;
+    --fz-santa-anim:
+      fz-santa-frames 60s linear infinite,
+      fz-santa-pose 60s step-end infinite,
+      fz-santa-stroll 60s linear infinite;
+    --fz-tab-anim: fz-tab-drop 0.42s var(--fz-ease-snow);
+  }
+
+  :root:has([mod-frostedzen-animations="festive"]) {
+    --fz-sleigh-anim:
+      fz-sleigh-gallop 90s linear 8s infinite,
+      fz-sleigh-fly 90s linear 8s infinite;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Zen theme variables
+   -------------------------------------------------------------------------- */
+
+:root {
+  --zen-primary-color: var(--fz-accent) !important;
+  --zen-border-radius: 10px !important;
+
+  /* Explicitly drive Zen's derived palette from our accent as well. */
+  --zen-colors-primary: light-dark(
+    color-mix(in srgb, var(--fz-accent) 50%, black 50%),
+    color-mix(in srgb, var(--fz-accent) 20%, var(--zen-branding-bg) 80%)
+  ) !important;
+  --zen-colors-secondary: light-dark(
+    color-mix(in srgb, var(--zen-colors-primary) 20%, white 80%),
+    color-mix(in srgb, var(--fz-accent) 30%, var(--zen-branding-bg) 70%)
+  ) !important;
+  --zen-colors-tertiary: light-dark(
+    color-mix(in srgb, var(--fz-accent) 2%, white 98%),
+    color-mix(in srgb, var(--fz-accent) 1%, var(--zen-branding-bg) 99%)
+  ) !important;
+  --zen-colors-hover-bg: light-dark(
+    color-mix(in srgb, var(--fz-accent) 90%, white 10%),
+    color-mix(in srgb, var(--fz-accent) 90%, var(--zen-branding-bg) 10%)
+  ) !important;
+  --zen-colors-primary-foreground: light-dark(
+    var(--zen-branding-bg-reverse),
+    color-mix(in srgb, var(--fz-accent) 80%, white 20%)
+  ) !important;
+  --zen-colors-input-bg: light-dark(
+    color-mix(in srgb, var(--fz-accent) 5%, var(--zen-colors-tertiary) 95%),
+    color-mix(in srgb, var(--fz-accent) 5%, var(--zen-branding-bg) 95%)
+  ) !important;
+  --zen-sidebar-notification-bg: color-mix(
+    in srgb,
+    var(--fz-accent) 12%,
+    light-dark(white, #0f1a2c)
+  ) !important;
+  --zen-sidebar-themed-icon-fill: light-dark(
+    color-mix(in srgb, var(--fz-accent) 50%, black),
+    color-mix(in srgb, var(--fz-accent) 40%, #ebebeb)
+  ) !important;
+
+  --zen-main-browser-background:
+    radial-gradient(
+      60% 52% at 16% 8%,
+      color-mix(in srgb, var(--fz-accent) 42%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 45% at 86% 12%,
+      light-dark(rgba(180, 222, 255, 0.6), rgba(104, 150, 255, 0.26)),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 50% at 64% 96%,
+      color-mix(in srgb, var(--fz-accent) 32%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(
+      155deg,
+      light-dark(#f4f9ff, #08111f) 0%,
+      light-dark(#e6f0fb, #0e1a2e) 55%,
+      light-dark(#eef5fc, #09111f) 100%
+    ) !important;
+  --zen-main-browser-background-toolbar: var(--zen-main-browser-background) !important;
+  --zen-browser-content-background: light-dark(#f8fbff, #0d1524) !important;
+  --zen-big-shadow: 0 12px 34px light-dark(rgba(40, 80, 130, 0.16), rgba(0, 6, 20, 0.42)) !important;
+
+  --zen-urlbar-background: var(--fz-glass-bg-strong) !important;
+  --zen-urlbar-background-base: var(--fz-glass-bg-strong) !important;
+  --zen-urlbar-floating-outline-color: var(--fz-glass-border-strong) !important;
+  --zen-urlbar-floating-shadow: 0 24px 72px light-dark(rgba(30, 70, 120, 0.26), rgba(0, 6, 20, 0.6)) !important;
+
+  --zen-toolbar-element-bg: var(--fz-glass-bg) !important;
+  --zen-toolbar-element-bg-hover: var(--fz-glass-bg-hover) !important;
+  --zen-colors-border: var(--fz-glass-border) !important;
+  --zen-colors-border-contrast: var(--fz-glass-border) !important;
+
+  --toolbarbutton-background-color-hover: light-dark(
+    rgba(255, 255, 255, 0.68),
+    color-mix(in srgb, var(--fz-accent) 20%, transparent)
+  ) !important;
+  --toolbarbutton-background-color-active: light-dark(
+    rgba(255, 255, 255, 0.86),
+    color-mix(in srgb, var(--fz-accent) 34%, transparent)
+  ) !important;
+
+  --arrowpanel-background: var(--fz-glass-bg-strong) !important;
+  --zen-panel-translucent-background: var(--fz-glass-bg-strong) !important;
+  --panel-separator-color: var(--fz-glass-border) !important;
+  --tab-background-color-hover: var(--fz-glass-bg-hover) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Winter backdrop & aurora drift
+   -------------------------------------------------------------------------- */
+
+#browser #zen-browser-background.zen-browser-generic-background::after {
+  inset: -6% !important;
+  background:
+    radial-gradient(
+      60% 52% at 16% 8%,
+      color-mix(in srgb, var(--fz-accent) 42%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 45% at 86% 12%,
+      light-dark(rgba(180, 222, 255, 0.6), rgba(104, 150, 255, 0.26)),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 50% at 64% 96%,
+      color-mix(in srgb, var(--fz-accent) 32%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(
+      155deg,
+      light-dark(#f4f9ff, #08111f) 0%,
+      light-dark(#e6f0fb, #0e1a2e) 55%,
+      light-dark(#eef5fc, #09111f) 100%
+    ) !important;
+  background-repeat: no-repeat !important;
+  opacity: 1 !important;
+  transform-origin: center;
+  animation: var(--fz-aurora-anim, none);
+}
+
+@keyframes fz-aurora-drift {
+  from {
+    transform: translate3d(-1.4%, -1%, 0) scale(1.04);
+  }
+  to {
+    transform: translate3d(1.4%, 1.2%, 0) scale(1.1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Sidebar, toolbar & URL bar
+   -------------------------------------------------------------------------- */
+
+#browser #navigator-toolbox #titlebar .zen-toolbar-background.zen-browser-generic-background::after,
+#navigator-toolbox #titlebar .zen-toolbar-background.zen-browser-generic-background::after {
+  inset: 0 !important;
+  opacity: 1 !important;
+  backdrop-filter: var(--fz-sidebar-filter) !important;
+  background:
+    radial-gradient(
+      120% 65% at 0% 0%,
+      color-mix(in srgb, var(--fz-accent) 40%, transparent),
+      transparent 66%
+    ),
+    linear-gradient(
+      180deg,
+      light-dark(rgba(255, 255, 255, 0.7), rgba(18, 32, 56, 0.74)) 0%,
+      light-dark(rgba(240, 248, 255, 0.56), rgba(10, 20, 38, 0.72)) 100%
+    ) !important;
+  background-color: var(--fz-solid-surface) !important;
+  box-shadow:
+    inset -1px 0 0 var(--fz-glass-border),
+    inset 0 1px 0 var(--fz-glass-highlight) !important;
+}
+
+:root[zen-right-side="true"] #titlebar .zen-toolbar-background.zen-browser-generic-background::after {
+  box-shadow:
+    inset 1px 0 0 var(--fz-glass-border),
+    inset 0 1px 0 var(--fz-glass-highlight) !important;
+}
+
+/* URL bar — resting state */
+#urlbar:not([breakout-extend]) > :is(#urlbar-background, .urlbar-background) {
+  background: linear-gradient(
+    135deg,
+    light-dark(rgba(255, 255, 255, 0.68), rgba(28, 46, 74, 0.65)),
+    light-dark(rgba(240, 248, 255, 0.52), rgba(16, 30, 52, 0.55))
+  ) !important;
+  backdrop-filter: var(--fz-url-filter) !important;
+  background-color: var(--fz-solid-surface) !important;
+  border: 1px solid color-mix(in srgb, var(--fz-accent) 34%, var(--fz-glass-border)) !important;
+  box-shadow:
+    inset 0 1px 0 var(--fz-glass-highlight),
+    0 3px 10px light-dark(rgba(50, 100, 160, 0.08), rgba(0, 5, 20, 0.25)) !important;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.25s ease !important;
+}
+
+#urlbar:not([breakout-extend]):hover > :is(#urlbar-background, .urlbar-background) {
+  background: linear-gradient(
+    135deg,
+    light-dark(rgba(255, 255, 255, 0.84), rgba(40, 64, 102, 0.7)),
+    light-dark(rgba(244, 250, 255, 0.66), rgba(22, 40, 68, 0.6))
+  ) !important;
+  background-color: var(--fz-solid-surface) !important;
+  border-color: var(--fz-glass-border-strong) !important;
+}
+
+#urlbar[focused="true"]:not([breakout-extend]) > :is(#urlbar-background, .urlbar-background) {
+  border-color: var(--fz-glass-border-strong) !important;
+  box-shadow:
+    0 0 0 3px var(--fz-accent-soft),
+    0 8px 24px color-mix(in srgb, var(--fz-accent) 22%, transparent),
+    inset 0 1px 0 var(--fz-glass-highlight) !important;
+}
+
+/* URL bar — expanded / results */
+#urlbar[breakout-extend] :is(#urlbar-background, .urlbar-background) {
+  --zen-urlbar-background-base: var(--fz-glass-bg-strong) !important;
+  backdrop-filter: var(--fz-results-filter) !important;
+  background: linear-gradient(var(--fz-glass-bg-strong), var(--fz-glass-bg-strong))
+    var(--fz-solid-surface) !important;
+  outline: 1px solid var(--fz-glass-border-strong) !important;
+  box-shadow:
+    0 24px 72px light-dark(rgba(30, 70, 120, 0.26), rgba(0, 6, 20, 0.6)),
+    inset 0 1px 0 var(--fz-glass-highlight) !important;
+}
+
+/* Explicitly override Zen's filters even when the checkbox is off. */
+:root {
+  --fz-sidebar-filter: none;
+  --fz-url-filter: none;
+  --fz-results-filter: none;
+  --fz-solid-surface: light-dark(#edf5ff, #13223a);
+}
+
+@media -moz-pref("mod.frostedzen.glass") {
+  :root {
+    --fz-sidebar-filter: blur(14px) saturate(1.2);
+    --fz-url-filter: blur(10px) saturate(1.15);
+    --fz-results-filter: blur(18px) saturate(1.2);
+    --fz-solid-surface: transparent;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --fz-sidebar-filter: none;
+    --fz-url-filter: none;
+    --fz-results-filter: none;
+    --fz-solid-surface: light-dark(#edf5ff, #13223a);
+  }
+}
+
+/* Content frame with a frosty outline */
+.browserSidebarContainer:not(.zen-glance-overlay) {
+  box-shadow:
+    var(--zen-big-shadow),
+    0 0 0 1px var(--fz-glass-border) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Tabs — frosted snowballs
+   -------------------------------------------------------------------------- */
+
+.tabbrowser-tab .tab-background {
+  border-radius: 12px !important;
+  border: 1px solid transparent !important;
+  transition:
+    background 0.22s var(--fz-ease-snow),
+    border-color 0.22s var(--fz-ease-snow),
+    box-shadow 0.22s var(--fz-ease-snow) !important;
+}
+
+.tabbrowser-tab:not([selected], [visuallyselected], [multiselected]) .tab-background {
+  background: var(--fz-glass-bg-soft) !important;
+}
+
+.tabbrowser-tab:not([selected], [visuallyselected], [multiselected]):hover .tab-background {
+  background: linear-gradient(
+    135deg,
+    light-dark(rgba(255, 255, 255, 0.74), color-mix(in srgb, var(--fz-accent) 18%, transparent)),
+    light-dark(rgba(255, 255, 255, 0.46), color-mix(in srgb, var(--fz-accent) 9%, transparent))
+  ) !important;
+  border-color: color-mix(in srgb, var(--fz-accent) 38%, transparent) !important;
+  box-shadow:
+    0 4px 14px light-dark(rgba(40, 90, 150, 0.1), rgba(0, 8, 24, 0.25)),
+    inset 0 1px 0 var(--fz-glass-highlight) !important;
+}
+
+.tabbrowser-tab:is([selected], [visuallyselected], [multiselected]) .tab-background {
+  background:
+    radial-gradient(
+      120% 160% at 100% 0%,
+      color-mix(in srgb, var(--fz-accent) 48%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      135deg,
+      light-dark(rgba(255, 255, 255, 0.94), rgba(38, 62, 98, 0.92)) 0%,
+      light-dark(rgba(238, 247, 255, 0.9), rgba(22, 38, 64, 0.92)) 100%
+    ) !important;
+  border-color: color-mix(in srgb, var(--fz-accent) 72%, transparent) !important;
+  box-shadow:
+    0 6px 22px color-mix(in srgb, var(--fz-accent) 32%, transparent),
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+}
+
+.tabbrowser-tab:is([selected], [visuallyselected], [multiselected]) .tab-label {
+  color: var(--tab-text-color-selected, currentColor) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Animation layers
+   -------------------------------------------------------------------------- */
+
+/* Move both white tiles together. One tile of headroom keeps the loop seamless. */
+#browser::after {
+  content: "";
+  position: fixed;
+  inset: -320px -14px 0;
+  z-index: 900;
+  pointer-events: none;
+  background-image: url("__SNOW_FINE_DATA_URI__"), url("__SNOW_SOFT_DATA_URI__");
+  background-repeat: repeat;
+  opacity: var(--fz-snow-opacity);
+  animation: var(--fz-snow-anim, none);
+}
+
+@keyframes fz-snow-fall {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(12px, 80px); }
+  50%  { transform: translate(0, 160px); }
+  75%  { transform: translate(-12px, 240px); }
+  100% { transform: translate(0, 320px); }
+}
+
+/* Anchor both decorations to the visible window, independent of the toolbar skin. */
+#zen-main-app-wrapper::after {
+  --fz-tree-x: 14px;
+  content: "";
+  position: fixed;
+  inset: auto 0 0;
+  height: 144px;
+  pointer-events: none;
+  z-index: 955;
+  background:
+    url("__TREE_DATA_URI__") var(--fz-tree-x) calc(100% - 48px) / 84px auto no-repeat,
+    url("__DRIFTS_DATA_URI__") 0 calc(100% + 14px) / auto 14px repeat-x;
+  animation: var(--fz-drift-anim);
+}
+
+:root[zen-right-side="true"] #zen-main-app-wrapper::after {
+  --fz-tree-x: calc(100% - 14px);
+}
+
+/* Only move the bank, one pixel per step. */
+@keyframes fz-accumulate {
+  from { background-position-y: calc(100% - 48px), calc(100% + 12px); }
+  to { background-position-y: calc(100% - 48px), 100%; }
+}
+
+#zen-main-app-wrapper:has(.zen-current-workspace-indicator:hover)::after,
+:root:has([mod-frostedzen-snow="off"]) #zen-main-app-wrapper::after {
+  animation: none;
+}
+
+@media -moz-pref("mod.frostedzen.snow", "off") {
+  #zen-main-app-wrapper::after { animation: none; }
+}
+
+/* --- Sleigh fly-by (Festive mode, full-colour sprite) --- */
+#browser::before {
+  content: "";
+  position: fixed;
+  top: 4vh;
+  left: 0;
+  width: var(--fz-sleigh-w);
+  aspect-ratio: 340 / 124;
+  z-index: 950;
+  pointer-events: none;
+  background-image: url("__SLEIGH_DATA_URI__");
+  background-repeat: repeat-x;
+  background-position: 0 0;
+  background-size: calc(12 * var(--fz-sleigh-w)) 100%;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--fz-accent) 60%, transparent))
+    drop-shadow(0 8px 14px rgba(0, 8, 24, 0.35));
+  opacity: 0;
+  animation: var(--fz-sleigh-anim, none);
+}
+
+/* Ten twelve-frame cycles during the flight, then hold while offscreen. */
+@keyframes fz-sleigh-gallop {
+  0% {
+    background-position: 0 0;
+    animation-timing-function: steps(120);
+  }
+  8.2%, 100% {
+    background-position: calc(-120 * var(--fz-sleigh-w)) 0;
+  }
+}
+
+@keyframes fz-sleigh-fly {
+  0% {
+    transform: translate3d(-34vw, 2.2vh, 0) rotate(-3deg);
+    opacity: 0;
+  }
+  1% {
+    opacity: 0.98;
+  }
+  2.5% {
+    transform: translate3d(4vw, 0, 0) rotate(-1deg);
+    opacity: 0.98;
+  }
+  5% {
+    transform: translate3d(55vw, 1.6vh, 0) rotate(0.5deg);
+    opacity: 0.98;
+  }
+  7.5% {
+    transform: translate3d(112vw, 0, 0) rotate(2deg);
+    opacity: 0.98;
+  }
+  8.2%,
+  100% {
+    transform: translate3d(112vw, 0, 0) rotate(2deg);
+    opacity: 0;
+  }
+}
+
+/* --- Automatic walk: 30 seconds in view, 30 seconds resting --- */
+#zen-main-app-wrapper::before {
+  content: "";
+  position: fixed;
+  left: 0;
+  bottom: 38px;
+  width: var(--fz-santa-size);
+  aspect-ratio: 1;
+  z-index: 960;
+  pointer-events: none;
+  background-image: url("__SANTA_RUN_DATA_URI__");
+  background-repeat: repeat-x;
+  background-position: 0 0;
+  background-size: 800% 200%;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--fz-accent) 55%, transparent))
+    drop-shadow(0 6px 10px rgba(0, 8, 24, 0.3));
+  opacity: 0;
+  animation: var(--fz-santa-anim);
+}
+
+/* 30 eight-frame strides, with the sprite held still between walks. */
+@keyframes fz-santa-frames {
+  0% { background-position-x: 0; animation-timing-function: steps(240); }
+  50%, 100% { background-position-x: calc(-240 * var(--fz-santa-size)); }
+}
+
+@keyframes fz-santa-pose {
+  0%, 26.667%, 100% { background-position-y: 0; }
+  23.333% { background-position-y: 100%; }
+}
+
+@keyframes fz-santa-stroll {
+  0% { transform: translateX(calc(-1 * var(--fz-santa-size))); opacity: 1; }
+  49.9% { opacity: 1; }
+  50%, 100% { transform: translateX(100vw); opacity: 0; }
+}
+
+/* --- New tab: soft snowball drop --- */
+@keyframes fz-tab-drop {
+  0% {
+    opacity: 0;
+    translate: 0 -7px;
+    scale: 0.96;
+  }
+  55% {
+    opacity: 1;
+    translate: 0 1.5px;
+    scale: 1.015;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+.tabbrowser-tab:not([zen-glance-tab]) {
+  animation: var(--fz-tab-anim, none);
+}
+
+/* Pause decorative motion while the window is in the background */
+#browser:-moz-window-inactive #zen-browser-background.zen-browser-generic-background::after,
+#browser:-moz-window-inactive::before,
+#browser:-moz-window-inactive::after,
+#zen-main-app-wrapper:-moz-window-inactive::after,
+#zen-main-app-wrapper:-moz-window-inactive::before {
+  animation-play-state: paused !important;
+}

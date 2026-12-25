@@ -1,0 +1,68 @@
+[
+  {
+    "property": "mod.frostedzen.snow",
+    "label": "Snowfall",
+    "type": "dropdown",
+    "defaultValue": "calm",
+    "options": [
+      {
+        "label": "Off",
+        "value": "off"
+      },
+      {
+        "label": "Calm",
+        "value": "calm"
+      },
+      {
+        "label": "Snowfall",
+        "value": "snowfall"
+      }
+    ]
+  },
+  {
+    "property": "mod.frostedzen.animations",
+    "label": "Holiday animations",
+    "type": "dropdown",
+    "defaultValue": "calm",
+    "options": [
+      {
+        "label": "Off",
+        "value": "off"
+      },
+      {
+        "label": "Calm: ambient motion + Santa every minute",
+        "value": "calm"
+      },
+      {
+        "label": "Festive: Santa every minute + sleigh every ~90s",
+        "value": "festive"
+      }
+    ]
+  },
+  {
+    "property": "mod.frostedzen.accent",
+    "label": "Accent colour",
+    "type": "dropdown",
+    "defaultValue": "ice",
+    "options": [
+      {
+        "label": "Ice",
+        "value": "ice"
+      },
+      {
+        "label": "Aurora",
+        "value": "aurora"
+      },
+      {
+        "label": "Cranberry",
+        "value": "cranberry"
+      }
+    ]
+  },
+  {
+    "property": "mod.frostedzen.glass",
+    "label": "Frosted glass blur",
+    "type": "checkbox",
+    "defaultValue": true
+  }
+]

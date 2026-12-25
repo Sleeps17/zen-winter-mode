@@ -1,0 +1,11 @@
+# Local test profiles and caches
+.test-zen/
+__pycache__/
+*.pyc
+*.bak
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~

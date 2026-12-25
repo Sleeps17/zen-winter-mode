@@ -1,0 +1,24 @@
+{
+  "id": "5d4e3d4f-09e0-4ef9-a09f-c146f6167069",
+  "name": "Frosted Zen",
+  "description": "A cozy winter theme: frosted glass, aurora glow, snowfall, and a flying sleigh.",
+  "homepage": "https://github.com/Sleeps17/zen-winter-mode",
+  "style": "chrome.css",
+  "readme": "README.md",
+  "image": "image.png",
+  "preferences": "preferences.json",
+  "author": "Sleeps17",
+  "version": "1.0.0",
+  "tags": [
+    "winter",
+    "snow",
+    "frosted",
+    "glass",
+    "holiday",
+    "aurora",
+    "animation",
+    "sleigh"
+  ],
+  "createdAt": "2026-12-24",
+  "updatedAt": "2026-12-25"
+}

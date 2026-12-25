@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110">
+  <defs>
+    <linearGradient id="fir" x2=".8" y2="1">
+      <stop stop-color="#48c7ab"/><stop offset="1" stop-color="#075057"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fff5aa" stop-opacity=".85"/><stop offset="1" stop-color="#ffd073" stop-opacity="0"/>
+    </radialGradient>
+    <g id="bulb"><circle r="8" fill="url(#light)"/><circle r="2" fill="#fff3aa"/></g>
+    <g id="gift">
+      <rect width="23" height="19" rx="2"/><rect x="-1" width="25" height="5" rx="1"/>
+      <path d="M0 5H23" stroke="#421f36" opacity=".3"/>
+      <path d="M11 0V19" stroke="#ffd277" stroke-width="4"/>
+      <path d="M11 0Q0-3 5-6Q9-7 11 0Q15-9 18-5Q21-1 11 0" fill="none" stroke="#ffe199" stroke-width="2"/>
+    </g>
+  </defs>
+  <ellipse cx="50" cy="99" rx="47" ry="7" fill="#e1f6ff"/>
+  <rect x="45" y="77" width="10" height="22" fill="#915343"/>
+  <g fill="url(#fir)" stroke="#0f555b" stroke-width="1.2" stroke-linejoin="round">
+    <path d="M50 29Q39 60 10 82Q47 95 90 82Q63 61 50 29Z"/>
+    <path d="M50 21Q39 46 20 62Q48 74 80 62Q61 46 50 21Z"/>
+    <path d="M50 11Q43 30 29 44Q51 52 71 44Q58 31 50 11Z"/>
+  </g>
+  <path fill="#f3fbff" d="M50 12L37 35Q45 36 49 30Q51 37 62 34ZM32 50L19 62Q27 67 34 61Q44 66 48 59Q35 61 32 50M67 68Q60 78 46 78Q51 84 60 81Q67 88 74 81Q84 86 90 82L73 66Z"/>
+  <path d="M35 41Q54 44 61 34M30 54Q46 66 71 53M23 73Q47 85 77 69" fill="none" stroke="#ffce72" stroke-width="1.6"/>
+  <g fill="#f94e61"><circle cx="45" cy="41" r="3"/><circle cx="65" cy="57" r="3"/><circle cx="38" cy="77" r="3.5"/></g>
+  <use href="#bulb" x="56" y="38"/><use href="#bulb" x="42" y="58"/><use href="#bulb" x="60" y="75"/>
+  <circle cx="50" cy="13" r="16" fill="url(#light)"/>
+  <path d="M50 2L53 9L61 10L55 15L57 23L50 19L43 23L45 15L39 10L47 9Z" fill="#ffce56" stroke="#fff4b4"/>
+  <use href="#gift" x="11" y="80" fill="#cf3457"/>
+  <use href="#gift" x="66" y="82" fill="#8874e2"/>
+  <use href="#gift" transform="translate(30 90) scale(.72)" fill="#2294bc"/>
+</svg>
